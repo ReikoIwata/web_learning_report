@@ -75,9 +75,26 @@
   .rep .gbar{height:8mm;font-size:9pt}
   .gtag{display:inline-block;min-width:2.2em;text-align:center;padding:0 6px;border-radius:9px;color:#fff;font-weight:700;font-size:12px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .rep .gtag{font-size:9pt}
+  h3.sec .secsub{font-weight:400;font-size:12px;color:var(--sub);margin-left:10px}
+  th.grp{text-align:center;background:#d3efec}
+  #tView table thead th, #view table thead th{position:sticky;top:0;z-index:3}
+  #tView table thead tr:first-child th{height:32px}
+  #tView table thead tr:nth-child(2) th{top:32px}
+  .ubar{height:5px;background:#e3efee;border-radius:3px;margin-top:3px}
+  .ubar i{display:block;height:100%;background:#14a3a0;border-radius:3px}
+  .rep.dense .band{margin-bottom:4mm}
+  .rep.dense .top{margin-bottom:3mm}
+  .rep.dense h1{font-size:15pt;margin-bottom:3mm}
+  .rep.dense .card{margin-bottom:3mm}
+  .rep.dense .card .who,.rep.dense .card .kpi{padding:2.5mm 4mm}
+  .rep.dense .olbox{margin:-1mm 0 3mm;padding:2mm 3mm}
+  .rep.dense h2{margin:2.5mm 0 1.5mm}
+  .rep.dense .note{padding:1.5mm 3mm;margin-bottom:2mm !important}
+  .rep.dense .chart{margin-bottom:2mm}
+  .rep.dense .chart svg{max-height:52mm}
   .rep .olbox{border:1.5px solid;border-radius:3mm;padding:2.5mm 4mm;margin:-2mm 0 5mm;font-size:9pt;display:flex;gap:4mm;align-items:center}
   .rep .olbox b{font-size:11.5pt;white-space:nowrap}
-  .drops2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .drops2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
   .drops2 .dt{font-weight:700;font-size:15px;color:var(--accent-dark);margin-bottom:4px}
   .drops2 .dstat{margin-top:8px;font-size:12px;font-weight:600;color:var(--accent-dark)}
   .fbars{display:flex;flex-direction:column;gap:5px;max-width:900px}
@@ -241,13 +258,19 @@
   <div class="drops2">
     <div class="drop" id="tDrop">
       <div class="dt">📝 実力テスト結果</div>
-      <b>jitsuryoku_summary / fields / questions</b> の CSV<br>ドラッグ＆ドロップ またはクリック（複数年度まとめてOK）
+      <b>jitsuryoku_summary / fields / questions / usage</b> の CSV<br>ドラッグ＆ドロップ またはクリック（複数年度まとめてOK）
       <div class="dstat" id="tStatTest">未読込</div>
       <input type="file" id="tFile" accept=".csv,text/csv" multiple hidden>
     </div>
+    <div class="drop" id="tDropR">
+      <div class="dt">👥 受講者名簿</div>
+      受講者画面の <b>「会計用csv」</b>（年度ごと）<br>ドラッグ＆ドロップ またはクリック
+      <div class="dstat" id="tStatR">未読込（利用率の分母に使います）</div>
+      <input type="file" id="tFileR" accept=".csv,text/csv" multiple hidden>
+    </div>
     <div class="drop" id="tDropTr">
       <div class="dt">🏋 過去問トレーニング実施状況</div>
-      <b>training_</b> で始まる CSV<br>ドラッグ＆ドロップ またはクリック
+      <b>training_ / training_answers_</b> で始まる CSV<br>ドラッグ＆ドロップ またはクリック
       <div class="dstat" id="tStatTr">未読込（なくても実力テストの分析はできます）</div>
       <input type="file" id="tFileTr" accept=".csv,text/csv" multiple hidden>
     </div>
@@ -267,19 +290,25 @@
           <option value="all">すべての回</option>
         </select>
       </label>
-      <label class="f">除外：解答率（%）未満<input type="text" id="tMinAns" value="80" style="min-width:70px;width:70px"></label>
-      <label class="f">除外：得点率（%）未満<input type="text" id="tMinRate" value="15" style="min-width:70px;width:70px"></label>
+      <label class="f">外れ値：解答率（%）未満<input type="text" id="tMinAns" value="80" style="min-width:70px;width:70px"></label>
+      <label class="f">外れ値：得点率（%）未満<input type="text" id="tMinRate" value="15" style="min-width:70px;width:70px"></label>
+      <label class="f">外れ値：得点率（%）超<input type="text" id="tMaxRate" value="98" style="min-width:70px;width:70px"></label>
       <label class="f">問題別の最低解答者数<input type="text" id="tMinN" value="10" style="min-width:70px;width:70px"></label>
       <label class="f">トレーニング十分の目安（問）<input type="text" id="tTrMin" value="500" style="min-width:80px;width:80px"></label>
       <label class="f">会社名検索<input type="text" id="tSearch" placeholder="部分一致"></label>
       <label class="f">PDFの発行者名<input type="text" id="tIssuer" style="min-width:220px"></label>
       <button id="tClear">保存したCSVを消す</button>
     </div>
-    <div class="hint" style="margin-top:6px">「除外」は本気で受けていないと思われる人を、全体平均・弱点分析から外す設定です（会社の一覧やPDFには表示されます）。</div>
+    <div class="hint" style="margin-top:6px;line-height:1.7">
+      <b>外れ値の扱い</b>：次に当てはまる実力テストの結果は、実力を正しく表していない可能性があるため、<b>全体平均と種目別ウィークポイントの計算から除きます</b>（会社別の一覧・PDFには表示し、備考欄に理由を示します）。<br>
+      ・<b>解答率が低い</b>：途中で解答をやめた可能性　・<b>得点率が極端に低い</b>：解答を十分に検討していない可能性（4択をすべて推測で選んだ場合の期待値は約25%）　・<b>得点率が極端に高い</b>：同じ問題を繰り返し解き、答えを覚えている可能性
+    </div>
   </div>
   <div class="tabs">
     <div class="tab ttab active" data-view="weak">種目別ウィークポイント</div>
     <div class="tab ttab" data-view="company">会社別・PDF</div>
+    <div class="tab ttab" data-view="usage">利用状況</div>
+    <div class="tab ttab" data-view="rank">活用ランキング</div>
   </div>
   <div class="view" id="tView"><div class="empty">CSVを読み込むとここに表示されます</div></div>
 </main>
@@ -907,8 +936,11 @@ function tKind(text){
   const head = text.replace(/^﻿/, "").split(/\r?\n/)[0];
   if(head.includes("評価コメント")) return "summary";
   if(head.includes("分野コメント")) return "fields";
+  if(head.includes("正誤") && head.includes("出題年度")) return "trAnswers";
   if(head.includes("本人の解答")) return "questions";
   if(head.includes("トレーニング解答数")) return "training";
+  if(head.includes("受講者ID") && head.includes("級区分（名称）")) return "roster";
+  if(head.includes("ステータス") && head.includes("解答回数")) return "usage";
   return null;
 }
 async function tHandleFiles(list, want){
@@ -917,8 +949,9 @@ async function tHandleFiles(list, want){
     const text = decode(await f.arrayBuffer());
     const kind = tKind(text);
     if(!kind){ warns.push(`${f.name}：対応していないCSVです`); continue; }
-    if(want === "test" && kind === "training"){ warns.push(`${f.name}：トレーニングのCSVです → 右の欄にドロップしてください`); continue; }
-    if(want === "training" && kind !== "training"){ warns.push(`${f.name}：実力テストのCSVです → 左の欄にドロップしてください`); continue; }
+    const box = { summary: "実力テスト結果", fields: "実力テスト結果", questions: "実力テスト結果", usage: "実力テスト結果", roster: "受講者名簿", training: "過去問トレーニング", trAnswers: "過去問トレーニング" }[kind];
+    const wantBox = { test: "実力テスト結果", roster: "受講者名簿", training: "過去問トレーニング" }[want];
+    if(want && box !== wantBox){ warns.push(`${f.name}：「${box}」のCSVです → 「${box}」の欄にドロップしてください`); continue; }
     T.files[f.name] = { kind, text };
     await tStore(st => st.put({ kind, text }, f.name));
   }
@@ -933,8 +966,17 @@ function tRows(text){
   return { rows, ix };
 }
 const nk = s => String(s ?? "").normalize("NFKC");
+/** 年度を4桁の西暦にそろえる（26→2026、令和8年度/R8→2026、2026年度→2026） */
+function normYear(v){
+  const t = nk(v).replace(/\s/g, "");
+  let m;
+  if((m = t.match(/^(?:令和|R)(\d{1,2})/i))) return String(2018 + +m[1]);
+  if((m = t.match(/(\d{4})/))) return m[1];
+  if((m = t.match(/^(\d{2})(?:年度?)?$/))) return "20" + m[1];
+  return t;
+}
 function tRebuild(){
-  const S = new Map(), F = {}, fSeen = new Set(), Q = [], qSeen = new Set(), TR = new Map();
+  const S = new Map(), F = {}, fSeen = new Set(), Q = [], qSeen = new Set(), TR = new Map(), U = new Map(), uSeen = new Set(), R = new Map(), TA = [], taSeen = new Set();
   for(const [name, f] of Object.entries(T.files)){
     const { rows, ix } = tRows(f.text);
     const g = (r, k) => (r[ix[k]] ?? "").trim();
@@ -943,7 +985,7 @@ function tRebuild(){
         const aid = g(r, "解答ID"); if(!aid) continue;
         const score = +g(r, "得点"), full = +g(r, "満点");
         S.set(aid, {
-          aid, year: g(r, "年度"), shumoku: g(r, "種目"), kyu: g(r, "級"), course: g(r, "コース名"), courseId: g(r, "コースID"),
+          aid, year: normYear(g(r, "年度")), shumoku: g(r, "種目"), kyu: g(r, "級"), course: g(r, "コース名"), courseId: g(r, "コースID"),
           takeId: g(r, "受講ID"), name: g(r, "受講者"), applyNo: g(r, "申込ID"), company: g(r, "会社名"), memberId: g(r, "会員ID"),
           payment: g(r, "決済方法"), atStr: g(r, "解答日時"), at: parseDate(g(r, "解答日時")), attempt: +g(r, "解答回数") || 1,
           score, full, rate: full ? score / full : 0, grade: nk(g(r, "評価")), comment: g(r, "評価コメント"), answered: null
@@ -955,12 +997,34 @@ function tRebuild(){
         if(!aid || fSeen.has(key)) continue; fSeen.add(key);
         (F[aid] ||= []).push({ field, n: +g(r, "出題数"), a: +g(r, "解答数"), ok: +g(r, "正解数"), comment: g(r, "分野コメント") });
       }
+    }else if(f.kind === "trAnswers"){
+      for(const r of rows){
+        const id = g(r, "解答ID"); if(!id || taSeen.has(id)) continue; taSeen.add(id);
+        const res = g(r, "正誤"); if(!res) continue;
+        TA.push({ id, takeId: g(r, "受講ID"), shumoku: g(r, "種目"), kyu: g(r, "級"), field: g(r, "分野"), qid: g(r, "問題ID"),
+                  text: g(r, "問題（冒頭）"), qYear: g(r, "出題年度"), ans: g(r, "本人の解答"), cor: g(r, "正解"), ok: res === "○" });
+      }
+    }else if(f.kind === "roster"){
+      for(const r of rows){
+        const id = g(r, "受講者ID"), kyu = g(r, "級区分（名称）"), st = g(r, "ステータス") + g(r, "申込みステータス（名称）");
+        if(!id || !kyu.includes("一次") || /キャンセル|中止/.test(st)) continue;
+        R.set(id, { takeId: id, year: normYear(g(r, "年度")), shumoku: g(r, "種目区分（名称）"), kyu, company: g(r, "会社名"), memberId: g(r, "会員ID"), applyNo: g(r, "申込みID") });
+      }
+    }else if(f.kind === "usage"){
+      for(const r of rows){
+        const aid = g(r, "解答ID"), id = g(r, "受講ID");
+        if(!aid || !id || uSeen.has(aid)) continue; uSeen.add(aid);
+        const u = U.get(id) || { takeId: id, year: normYear(g(r, "年度")), shumoku: g(r, "種目"), kyu: g(r, "級"), name: g(r, "受講者"), applyNo: g(r, "申込ID"), slots: 0, submitted: 0 };
+        u.slots++; if(g(r, "ステータス") === "提出済み") u.submitted++;
+        U.set(id, u);
+      }
     }else if(f.kind === "training"){
       for(const r of rows){
         const id = g(r, "受講ID"); if(!id) continue;
         const cnt = +g(r, "トレーニング解答数") || 0, at = parseDate(g(r, "最終解答日時"));
         const cur = TR.get(id);
-        if(!cur || cnt > cur.count) TR.set(id, { count: cnt, lastAt: at });
+        if(!cur || cnt > cur.count) TR.set(id, { count: cnt, lastAt: at, name: g(r, "受講者"), applyNo: g(r, "申込ID"),
+          company: g(r, "会社名"), memberId: g(r, "会員ID"), shumoku: g(r, "最終解答の種目"), kyu: g(r, "最終解答の級") });
       }
     }else if(f.kind === "questions"){
       for(const r of rows){
@@ -971,7 +1035,7 @@ function tRebuild(){
       }
     }
   }
-  T.S = [...S.values()]; T.F = F; T.Q = Q; T.TR = TR; T.benchCache = {};
+  T.S = [...S.values()]; T.F = F; T.Q = Q; T.TR = TR; T.U = U; T.R = R; T.TA = TA; T.TAby = new Map(); TA.forEach(a => (T.TAby.get(a.takeId) || T.TAby.set(a.takeId, []).get(a.takeId)).push(a)); T.benchCache = {};
   for(const s of T.S){
     const fs = F[s.aid];
     if(fs){ s.answered = fs.reduce((a, x) => a + x.a, 0); s.ansRate = s.full ? s.answered / s.full : 0; }
@@ -984,15 +1048,18 @@ function tRebuild(){
     : "";
   const people = new Set(T.S.map(x => x.takeId));
   const linked = [...T.TR.keys()].filter(k => people.has(k)).length;
-  $("tStatTest").textContent = kinds.summary ? `✓ 提出 ${T.S.length.toLocaleString()}件（summary ${kinds.summary}／fields ${kinds.fields || 0}／questions ${kinds.questions || 0}）` : "未読込";
-  $("tStatTr").textContent = kinds.training ? `✓ ${T.TR.size.toLocaleString()}人分（うち実力テストとつながった人 ${linked.toLocaleString()}人）` : "未読込（なくても実力テストの分析はできます）";
+  $("tStatTest").textContent = (kinds.summary ? `✓ 提出 ${T.S.length.toLocaleString()}件（summary ${kinds.summary}／fields ${kinds.fields || 0}／questions ${kinds.questions || 0}）` : "結果：未読込")
+    + (kinds.usage ? `　✓ 利用状況 ${T.U.size.toLocaleString()}人分（usage ${kinds.usage}）` : "");
+  $("tStatR").textContent = kinds.roster ? `✓ 一次の受講者 ${T.R.size.toLocaleString()}人（${kinds.roster}ファイル・${uniq([...T.R.values()].map(r => r.year)).join("・")}年度）` : "未読込（利用率の分母に使います）";
+  const taNote = T.TA.length ? `　✓ 解答の中身 ${T.TA.length.toLocaleString()}件（${T.TAby.size.toLocaleString()}人）` : "";
+  $("tStatTr").textContent = ( kinds.training ? `✓ ${T.TR.size.toLocaleString()}人分（うち実力テストとつながった人 ${linked.toLocaleString()}人）` : "未読込（なくても実力テストの分析はできます）") + taNote;
   if(T.S.length && !kinds.fields) $("tWarn").textContent = "fieldsのCSVがないため、分野ごとの分析ができません";
-  fillSelect($("tYear"), uniq(T.S.map(s => s.year)));
-  fillSelect($("tShumoku"), uniq(T.S.map(s => s.shumoku)));
+  fillSelect($("tYear"), uniq(T.P.map(p => p.year)));
+  fillSelect($("tShumoku"), uniq(T.P.map(p => p.shumoku)));
   tRender();
 }
 
-/* ---------- 会社のまとめ ---------- */
+/* ---------- 会社のまとめ（受講者＝実力テスト・過去問トレーニングのどちらかを使った人） ---------- */
 const LS_MERGE = "iasTest.merges", LS_RENAME = "iasTest.renames";
 const lsGet = (k, d) => { try{ return JSON.parse(localStorage.getItem(k)) ?? d; }catch(e){ return d; } };
 const lsSet = (k, v) => { try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} };
@@ -1000,26 +1067,59 @@ function normCo(s){
   const t = nk(s).replace(/株式会社|有限会社|合同会社|\(株\)|\(有\)|\(同\)|㈱|㈲/g, "").replace(/[\s・.,、。\-ー－]/g, "").toLowerCase();
   return t || "(会社名なし)";
 }
+const yearFromApply = no => { const m = String(no || "").match(/^(\d{2})\d{4}/); return m ? "20" + m[1] : ""; };
+function tBuildPersons(){
+  const map = new Map();
+  for(const s of T.S){
+    const k = s.takeId || pKey(s);
+    if(!map.has(k)) map.set(k, { key: k, takeId: s.takeId, name: s.name, applyNo: s.applyNo, company: s.company, memberId: s.memberId,
+                                 year: s.year, shumoku: s.shumoku, kyu: s.kyu, course: s.course, list: [], tr: null });
+    map.get(k).list.push(s);
+  }
+  for(const [id, t] of (T.TR || new Map())){
+    const p = map.get(id);
+    if(p){ p.tr = t; if(!p.company && t.company){ p.company = t.company; p.memberId = p.memberId || t.memberId; } continue; }
+    map.set(id, { key: id, takeId: id, name: t.name, applyNo: t.applyNo, company: t.company, memberId: t.memberId,
+                  year: yearFromApply(t.applyNo), shumoku: t.shumoku, kyu: t.kyu, course: "", list: [], tr: t });
+  }
+  for(const [id, r] of (T.R || new Map())){
+    const p = map.get(id);
+    if(p){
+      p.year = r.year || p.year; p.shumoku = r.shumoku || p.shumoku; p.kyu = r.kyu || p.kyu;
+      if(!p.company && r.company){ p.company = r.company; p.memberId = p.memberId || r.memberId; }
+      continue;
+    }
+    map.set(id, { key: id, takeId: id, name: "", applyNo: r.applyNo, company: r.company, memberId: r.memberId,
+                  year: r.year, shumoku: r.shumoku, kyu: r.kyu, course: "", list: [], tr: null, rosterOnly: true });
+  }
+  T.P = [...map.values()];
+  for(const p of T.P){
+    p.list.sort((a, b) => a.attempt - b.attempt || a.at - b.at);
+    p.first = p.list[0] || null; p.latest = p.list[p.list.length - 1] || null;
+    p.cat = p.kyu ? `${p.shumoku}　${p.kyu}` : p.shumoku;
+  }
+}
 function tGroups(){
+  tBuildPersons();
   const parent = {};
   const find = x => { while(parent[x] !== undefined && parent[x] !== x){ parent[x] = parent[parent[x]] ?? parent[x]; x = parent[x]; } return x; };
   const add = x => { if(parent[x] === undefined) parent[x] = x; };
   const union = (a, b) => { add(a); add(b); const ra = find(a), rb = find(b); if(ra !== rb) parent[rb] = ra; };
-  for(const s of T.S){
-    s.norm = normCo(s.company);
-    add("N:" + s.norm);
-    if(s.memberId) union("N:" + s.norm, "M:" + s.memberId);
+  for(const p of T.P){
+    p.norm = normCo(p.company);
+    add("N:" + p.norm);
+    if(p.memberId) union("N:" + p.norm, "M:" + p.memberId);
   }
   for(const [a, b] of lsGet(LS_MERGE, [])) union("N:" + a, "N:" + b);
   const groups = new Map();
-  for(const s of T.S){
-    const gid = find("N:" + s.norm);
-    s.gid = gid;
-    if(!groups.has(gid)) groups.set(gid, { gid, names: new Map(), norms: new Set(), applies: new Set(), members: new Set(), rows: [] });
-    const g = groups.get(gid);
-    g.names.set(s.company || "(会社名なし)", (g.names.get(s.company || "(会社名なし)") || 0) + 1);
-    g.norms.add(s.norm); if(s.applyNo) g.applies.add(s.applyNo); if(s.memberId) g.members.add(s.memberId);
-    g.rows.push(s);
+  for(const p of T.P){
+    const gid = find("N:" + p.norm);
+    p.gid = gid; p.list.forEach(s => s.gid = gid);
+    if(!groups.has(gid)) groups.set(gid, { gid, names: new Map(), norms: new Set(), applies: new Set(), members: new Set(), persons: [] });
+    const g = groups.get(gid), nm = p.company || "(会社名なし)";
+    g.names.set(nm, (g.names.get(nm) || 0) + 1);
+    g.norms.add(p.norm); if(p.applyNo) g.applies.add(p.applyNo); if(p.memberId) g.members.add(p.memberId);
+    g.persons.push(p);
   }
   const renames = lsGet(LS_RENAME, {});
   for(const g of groups.values()){
@@ -1032,10 +1132,13 @@ function tGroups(){
 /* ---------- 絞り込み ---------- */
 function tOpts(){
   return { year: $("tYear").value, shumoku: $("tShumoku").value, mode: $("tMode").value,
-           minAns: +$("tMinAns").value || 0, minRate: +$("tMinRate").value || 0 };
+           minAns: +$("tMinAns").value || 0, minRate: +$("tMinRate").value || 0, maxRate: +$("tMaxRate").value || 100 };
 }
 const pKey = s => (s.takeId || s.name) + "|" + (s.courseId || s.course);
-const serious = (s, o) => s.ansRate * 100 >= o.minAns && s.rate * 100 >= o.minRate;
+const outlierReason = (s, o) => s.ansRate * 100 < o.minAns ? `解答率${Math.round(s.ansRate * 100)}%（途中で解答をやめた可能性）`
+  : s.rate * 100 < o.minRate ? `得点率${Math.round(s.rate * 100)}%（極端に低い）`
+  : s.rate * 100 > o.maxRate ? `得点率${Math.round(s.rate * 100)}%（極端に高い・答えを覚えている可能性）` : "";
+const serious = (s, o) => !outlierReason(s, o);
 function pickAttempts(rows, mode){
   if(mode === "all") return rows;
   const m = new Map();
@@ -1075,7 +1178,9 @@ const OUTLOOK = {
   "◎": { label: "合格圏", color: "#14a3a0", desc: "評価A・B＋トレーニング十分" },
   "○": { label: "あと一歩", color: "#4fb3e8", desc: "評価A・B（トレーニング少なめ）／評価C＋トレーニング十分" },
   "△": { label: "要努力", color: "#f2b544", desc: "評価C（トレーニング少なめ）" },
-  "▲": { label: "要フォロー", color: "#e2574c", desc: "評価D・E" }
+  "▲": { label: "要フォロー", color: "#e2574c", desc: "評価D・E" },
+  "－": { label: "テスト未受験", color: "#9aa5b1", desc: "過去問トレーニングのみ利用（実力テストは未受験）" },
+  "×": { label: "未利用", color: "#cfd8dc", desc: "実力テスト・過去問トレーニングとも利用なし" }
 };
 function outlook(s){
   const L = gradeLetter(s.grade), enough = trCount(s) >= (+$("tTrMin").value || 500);
@@ -1092,7 +1197,7 @@ function outlookReason(s){
     "○": gradeLetter(s.grade) === "C" ? `評価${g}・${tr}。演習量は十分です。弱点分野を固めれば合格圏に入ります。`
                                        : `評価${g}・${tr}。実力は十分です。あと約${more.toLocaleString()}問の演習で、合格圏として安定します。`,
     "△": `評価${g}・${tr}。過去問トレーニングを増やすこと（目安${min.toLocaleString()}問）が近道です。`,
-    "▲": `評価${g}・${tr}。基礎の復習から計画的に進める必要があります。社内での声かけをおすすめします。`
+    "▲": `評価${g}・${tr}。基礎の復習から計画的に進める必要があります。職場での声かけをおすすめします。`
   }[k];
 }
 const olTag = k => `<span class="gtag" style="background:${OUTLOOK[k].color}" title="${OUTLOOK[k].desc}">${k} ${OUTLOOK[k].label}</span>`;
@@ -1116,7 +1221,9 @@ function gradeBar(rows){
 function tRender(){
   T.benchCache = {};
   const v = $("tView");
-  if(!T.S.length){ v.innerHTML = `<div class="empty">実力テスト収集ツール（Tampermonkey）で出したCSVを読み込んでください</div>`; return; }
+  if(!T.S.length && T.view !== "usage"){ v.innerHTML = `<div class="empty">実力テスト収集ツール（Tampermonkey）で出したCSVを読み込んでください</div>`; return; }
+  if(T.view === "usage"){ v.innerHTML = tRenderUsage(); return; }
+  if(T.view === "rank"){ v.innerHTML = T.P && T.P.length ? tRenderRank() : `<div class="empty">CSVを読み込むと表示されます</div>`; return; }
   if(T.view === "weak") v.innerHTML = tRenderWeak();
   else v.innerHTML = T.company && T.groups.has(T.company) ? tRenderCompanyDetail(T.groups.get(T.company)) : tRenderCompanies();
 }
@@ -1128,8 +1235,8 @@ function tRenderWeak(){
   const ok = picked.filter(s => serious(s, o));
   // 年度×種目 一覧
   const combos = uniq(picked.map(s => s.year + "\u0001" + s.shumoku)).map(k => k.split("\u0001"));
-  let html = `<div class="hint" style="margin-bottom:8px">対象：${{first: "各受講者の初回", latest: "各受講者の最新回", all: "すべての回"}[o.mode]}／解答率${o.minAns}%未満・得点率${o.minRate}%未満の人は「本気でない」として集計から除外</div>
-  <table><thead><tr><th>年度</th><th>種目</th><th class="num">集計人数</th><th class="num">除外</th><th class="num">平均得点率</th><th style="width:220px">評価の分布</th><th>正答率が低い分野（ワースト2）</th></tr></thead><tbody>`;
+  let html = `<div class="hint" style="margin-bottom:8px">対象：${{first: "各受講者の初回", latest: "各受講者の最新回", all: "すべての回"}[o.mode]}／外れ値（解答率${o.minAns}%未満、得点率${o.minRate}%未満・${o.maxRate}%超）は集計から除外</div>
+  <table><thead><tr><th>年度</th><th>種目</th><th class="num">集計人数</th><th class="num">外れ値（除外）</th><th class="num">平均得点率</th><th style="width:220px">評価の分布</th><th>正答率が低い分野（ワースト2）</th></tr></thead><tbody>`;
   for(const [y, sh] of combos){
     const all = picked.filter(s => s.year === y && s.shumoku === sh), rows = all.filter(s => serious(s, o));
     const fr = [...fieldRates(rows).entries()].filter(([, x]) => x.a).sort((a, b) => a[1].ok / a[1].a - b[1].ok / b[1].a).slice(0, 2);
@@ -1166,6 +1273,25 @@ function tRenderWeak(){
       </tbody></table><div class="hint">※トレーニング解答数は、受講ID（申込ごと）単位の累計です。</div>`;
   }
 
+  // 過去問トレーニングの分野別正答率
+  if(T.TA && T.TA.length){
+    const ids = new Set(T.P.filter(p => (!o.year || p.year === o.year)).map(p => p.takeId));
+    const xs = T.TA.filter(a => a.shumoku === o.shumoku && (!o.year || ids.has(a.takeId)));
+    if(xs.length){
+      const fr = [...taRates(xs).entries()].sort((a, b) => a[1].ok / a[1].a - b[1].ok / b[1].a);
+      html += `<h3 class="sec">過去問トレーニングの分野別正答率（${esc(o.year || "全年度")}・${esc(o.shumoku)}・${new Set(xs.map(a => a.takeId)).size}名・${xs.length.toLocaleString()}問）</h3>
+        <div class="fbars">${fr.map(([f, x]) => { const r = x.ok / x.a; return `<div class="fb"><span class="fl">${esc(f)}</span><span class="ft"><i style="width:${(r * 100).toFixed(1)}%;background:${r < 0.5 ? "#ef8a4c" : r < 0.6 ? "#f2b544" : "#14a3a0"}"></i></span><span class="fv">${pct(r)}</span><span class="fn">解答 ${x.a.toLocaleString()}問</span></div>`; }).join("")}</div>`;
+      const minN = +$("tMinN").value || 10, qm = new Map();
+      xs.forEach(a => { const x = qm.get(a.qid) || { a, n: 0, ok: 0, wrong: {} }; x.n++; if(a.ok) x.ok++; else x.wrong[a.ans] = (x.wrong[a.ans] || 0) + 1; qm.set(a.qid, x); });
+      const worst = [...qm.values()].filter(x => x.n >= minN).sort((a, b) => a.ok / a.n - b.ok / b.n).slice(0, 20);
+      if(worst.length) html += `<h3 class="sec">過去問トレーニングで正答率の低い問題（解答${minN}回以上・ワースト20）</h3>
+        <table><thead><tr><th>分野</th><th>出題年度</th><th>問題（冒頭）</th><th class="num">解答回数</th><th class="num">正答率</th><th class="num">正解</th><th>多かった誤答</th></tr></thead><tbody>
+        ${worst.map(x => { const w = Object.entries(x.wrong).sort((a, b) => b[1] - a[1])[0];
+          return `<tr><td>${esc(x.a.field)}</td><td>${esc(x.a.qYear)}</td><td><a href="https://admin.ias.or.jp/e-learning/qa/${esc(x.a.qid)}" target="_blank">${esc(x.a.text)}</a></td><td class="num">${x.n}</td><td class="num">${pct(x.ok / x.n)}</td><td class="num">${esc(x.a.cor)}</td><td>${w ? `${esc(w[0])}（${Math.round(w[1] / x.n * 100)}%）` : ""}</td></tr>`; }).join("")}
+        </tbody></table>`;
+    }
+  }
+
   // 問題別ワースト
   if(T.Q.length){
     const aids = new Set(ok.map(s => s.aid));
@@ -1190,20 +1316,177 @@ function tRenderWeak(){
   return html;
 }
 
-function tPersons(rows){
-  const m = new Map();
-  for(const s of rows){ const k = pKey(s); (m.get(k) || m.set(k, []).get(k)).push(s); }
-  return [...m.values()].map(list => {
-    list.sort((a, b) => a.attempt - b.attempt || a.at - b.at);
-    return { list, first: list[0], latest: list[list.length - 1] };
-  }).sort((a, b) => a.latest.shumoku.localeCompare(b.latest.shumoku, "ja") || a.latest.name.localeCompare(b.latest.name, "ja"));
+/* ---------- 利用状況（分母＝受講者名簿：会計用CSVの一次受講者） ---------- */
+function tRenderUsage(){
+  const o = tOpts();
+  const hasR = T.R && T.R.size;
+  if(!hasR && !(T.U && T.U.size)) return `<div class="empty">右端の欄に<b>受講者名簿（受講者画面の「会計用csv」）</b>を読み込むと、受講者全体に対する利用率が出ます。<br>実力テストを開いた人数は、Tampermonkeyの「一覧だけ（未提出を含む全件）をCSVにする」で出した usage のCSVで分かります。</div>`;
+  const submittedIds = new Set(T.S.map(s => s.takeId));
+  const subOf = id => (T.U && T.U.get(id) && T.U.get(id).submitted > 0) || submittedIds.has(id);
+  const base = hasR ? [...T.R.values()] : [...T.U.values()].map(u => ({ takeId: u.takeId, year: u.year, shumoku: u.shumoku, kyu: u.kyu }));
+  const xs = base.filter(r => (!o.year || r.year === o.year) && (!o.shumoku || r.shumoku === o.shumoku));
+  const keys = uniq(xs.map(r => [r.year, r.shumoku, r.kyu].join("\u0001"))).map(k => k.split("\u0001"));
+  const row = (label, rs, bold) => {
+    const n = rs.length, is1 = rs.some(r => r.kyu.startsWith("1級"));
+    const opened = rs.filter(r => T.U && T.U.has(r.takeId)), sub = rs.filter(r => subOf(r.takeId)), tr = rs.filter(r => T.TR.has(r.takeId));
+    const either = rs.filter(r => subOf(r.takeId) || T.TR.has(r.takeId));
+    const r = v => n ? pct(v / n) : "-";
+    const bar = v => `<div class="ubar"><i style="width:${n ? (v / n * 100).toFixed(1) : 0}%"></i></div>`;
+    const trAvg = tr.length ? Math.round(tr.reduce((a, x) => a + T.TR.get(x.takeId).count, 0) / tr.length) : null;
+    return `<tr${bold ? ' style="font-weight:700;background:#f2faf9"' : ""}><td>${label}</td><td class="num">${n.toLocaleString()}</td>
+      ${is1 ? `<td class="num">${T.U && T.U.size ? `${opened.length.toLocaleString()}（${r(opened.length)}）` : "-"}</td>
+               <td class="num">${sub.length.toLocaleString()}</td><td class="num">${r(sub.length)}${bar(sub.length)}</td>`
+            : `<td colspan="3" class="hint" style="text-align:center">実力テストなし（2級）</td>`}
+      <td class="num">${tr.length.toLocaleString()}</td><td class="num">${r(tr.length)}${bar(tr.length)}</td><td class="num">${trAvg == null ? "-" : trAvg.toLocaleString() + "問"}</td>
+      <td class="num">${r(either.length)}</td><td class="num" style="color:#c2410c">${(n - either.length).toLocaleString()}（${r(n - either.length)}）</td></tr>`;
+  };
+  return `<div class="hint" style="margin-bottom:8px">${hasR ? "分母＝受講者名簿（会計用CSV）の一次の受講者（キャンセル・中止を除く）。" : "⚠ 受講者名簿が未読込のため、分母は「実力テストを開いた人」です。正しい利用率には名簿を読み込んでください。"}受講者IDでつないでいます。</div>
+    <table><thead>
+      <tr><th rowspan="2">年度・種目・級</th><th rowspan="2" class="num">受講者</th><th colspan="3" class="grp">実力テスト</th><th colspan="3" class="grp">過去問トレーニング</th><th rowspan="2" class="num">どちらか<br>利用</th><th rowspan="2" class="num">どちらも<br>未利用</th></tr>
+      <tr><th class="num">開いた人</th><th class="num">提出者</th><th class="num" style="width:110px">提出率</th><th class="num">利用者</th><th class="num" style="width:110px">利用率</th><th class="num">平均問題数</th></tr>
+    </thead><tbody>
+    ${keys.map(([y, sh, ky]) => row(`${esc(y)}　${esc(sh)}　${esc(ky)}`, xs.filter(r => r.year === y && r.shumoku === sh && r.kyu === ky))).join("")}
+    ${keys.length > 1 ? row("合計", xs, true) : ""}
+    </tbody></table>`;
 }
+
+/* ---------- 過去問トレーニングの解答（正誤） ---------- */
+function taRates(list){
+  const m = new Map();
+  for(const a of list){ const x = m.get(a.field) || { a: 0, ok: 0 }; x.a++; if(a.ok) x.ok++; m.set(a.field, x); }
+  return m;
+}
+function taBench(shumoku, kyu){
+  const key = ["ta", shumoku, kyu].join("|");
+  if(T.benchCache[key]) return T.benchCache[key];
+  const xs = T.TA.filter(a => a.shumoku === shumoku && (!kyu || a.kyu === kyu));
+  return T.benchCache[key] = { n: xs.length, rate: xs.length ? xs.filter(a => a.ok).length / xs.length : 0, fields: taRates(xs) };
+}
+function taItems(list, bench){
+  return [...taRates(list).entries()].filter(([, x]) => x.a).sort((a, b) => b[1].a - a[1].a)
+    .map(([f, x]) => { const bx = bench.fields.get(f); return { field: f, rate: x.ok / x.a, avg: bx && bx.a ? bx.ok / bx.a : null, n: x.a }; });
+}
+const taOf = p => (T.TAby && T.TAby.get(p.takeId)) || [];
+
+/* ---------- 活用ランキング（個人・会社） ---------- */
+T.rk = { mode: "person", kyu: "", by: "score", top: "100", minN: "3" };
+/** 活用度（0〜100）＝過去問トレーニングの量（最大60点：1,000問で満点）＋実力テストの提出回数（最大40点：4回で満点） */
+const useScore = p => Math.round(Math.min(p.tr ? p.tr.count : 0, 1000) * 0.06 + Math.min(p.list.length, 4) * 10);
+const growth = p => p.latest && p.list.length > 1 ? p.latest.rate - p.first.rate : null;
+/** 伸び：ポイント差と上がり率（初回比） */
+const growthTxt = (p, short) => {
+  const g = growth(p); if(g == null) return short ? "－" : "";
+  const sign = g >= 0 ? "＋" : "－", rel = p.first.rate > 0 ? (p.latest.rate / p.first.rate - 1) * 100 : null;
+  return short ? `${sign}${Math.abs(g * 100).toFixed(1)}pt`
+               : `${sign}${Math.abs(g * 100).toFixed(1)}ポイント${rel == null ? "" : `（初回比 ${rel >= 0 ? "＋" : "－"}${Math.abs(rel).toFixed(0)}%）`}`;
+};
+function rkPool(){
+  const o = tOpts();
+  return tPersonsOf(o).filter(p => (!T.rk.kyu || p.kyu === T.rk.kyu) && (p.kyu || "").includes("一次"));
+}
+function rkPersonRows(){
+  const key = { score: useScore, tr: p => p.tr ? p.tr.count : 0, sub: p => p.list.length, rate: p => p.latest ? p.latest.rate : -1, growth: p => growth(p) ?? -9, acc: p => taOf(p).length >= 10 ? taOf(p).filter(a => a.ok).length / taOf(p).length : -1 }[T.rk.by];
+  const rows = rkPool().filter(p => p.latest || p.tr).sort((a, b) => key(b) - key(a) || useScore(b) - useScore(a) || (b.tr ? b.tr.count : 0) - (a.tr ? a.tr.count : 0) || b.list.length - a.list.length);
+  return T.rk.top === "all" ? rows : rows.slice(0, +T.rk.top);
+}
+function rkCompanyRows(){
+  const by = new Map();
+  rkPool().forEach(p => (by.get(p.gid) || by.set(p.gid, []).get(p.gid)).push(p));
+  const minN = +T.rk.minN || 1;
+  const rows = [...by.entries()].map(([gid, ps]) => {
+    const users = ps.filter(p => p.latest || p.tr), tp = ps.filter(p => p.latest), rp = ps.filter(p => p.tr);
+    return { g: T.groups.get(gid), n: ps.length, users: users.length, useRate: users.length / ps.length,
+      score: avgOf(ps, useScore), trAvg: rp.length ? avgOf(rp, p => p.tr.count) : 0, testRate: tp.length / ps.length,
+      avgRate: tp.length ? avgOf(tp, p => p.latest.rate) : null, ab: tp.filter(p => ["A", "B"].includes(gradeLetter(p.latest.grade))).length };
+  }).filter(r => r.n >= minN);
+  const key = { score: r => r.score, tr: r => r.trAvg, sub: r => r.testRate, rate: r => r.avgRate ?? -1, growth: r => r.useRate, acc: r => r.useRate }[T.rk.by];
+  rows.sort((a, b) => key(b) - key(a) || b.score - a.score);
+  return T.rk.top === "all" ? rows : rows.slice(0, +T.rk.top);
+}
+function tRenderRank(){
+  const kyus = uniq(T.P.map(p => p.kyu).filter(k => (k || "").includes("一次")));
+  const sel = (id, opts, cur) => `<select id="${id}">${opts.map(([v, l]) => `<option value="${v}"${v === cur ? " selected" : ""}>${l}</option>`).join("")}</select>`;
+  const person = T.rk.mode === "person";
+  const head = `<div class="row" style="margin-bottom:10px;align-items:flex-end">
+      <label class="f">表示${sel("rkMode", [["person", "受講者ランキング"], ["company", "会社ランキング"]], T.rk.mode)}</label>
+      <label class="f">級${sel("rkKyu", [["", "一次（すべて）"], ...kyus.map(k => [k, k])], T.rk.kyu)}</label>
+      <label class="f">並べ替え${sel("rkBy", person
+        ? [["score", "活用度"], ["tr", "トレーニング問題数"], ["sub", "実力テスト提出回数"], ["rate", "最新の得点率"], ["growth", "得点の伸び"], ["acc", "トレーニング正答率"]]
+        : [["score", "平均活用度"], ["tr", "トレーニング平均問題数"], ["sub", "実力テスト受験率"], ["rate", "平均得点率"], ["growth", "利用率"]], T.rk.by)}</label>
+      <label class="f">表示件数${sel("rkTop", [["20", "上位20"], ["50", "上位50"], ["100", "上位100"], ["all", "すべて"]], T.rk.top)}</label>
+      ${person ? "" : `<label class="f">受講者が何人以上の会社${sel("rkMinN", [["1", "1人以上"], ["3", "3人以上"], ["5", "5人以上"], ["10", "10人以上"]], T.rk.minN)}</label>`}
+      <button id="rkCsv">この一覧をCSVで保存</button>
+    </div>
+    <div class="hint" style="margin-bottom:8px">活用度（0〜100）＝過去問トレーニングの問題数（最大60点・1,000問で満点）＋実力テストの提出回数（最大40点・4回で満点）。年度・種目は上の絞り込みに従います。${T.R && T.R.size ? "" : "受講者名簿を読み込むと、会社ランキングの利用率が正しく出ます。"}</div>`;
+  if(person){
+    const rows = rkPersonRows();
+    return head + `<table><thead><tr><th class="num">順位</th><th>氏名</th><th>受講ID</th><th>会社名</th><th>種目・級</th><th class="num">活用度</th>
+      <th class="num">トレーニング<br>問題数</th><th class="num">トレーニング<br>正答率</th><th class="num">実力テスト<br>提出回数</th><th class="num">初回→最新</th><th class="num">伸び</th><th>総合評価</th><th>最終利用</th></tr></thead><tbody>
+      ${rows.map((p, i) => { const gr = growth(p), ta = taOf(p), last = [p.tr && p.tr.lastAt, p.latest && p.latest.at].filter(Boolean).sort((a, b) => b - a)[0];
+        return `<tr><td class="num">${i + 1}</td><td>${esc(p.name || "")}</td><td>${esc(p.takeId)}</td><td>${esc(T.groups.get(p.gid).display)}</td><td>${esc(p.cat)}</td>
+        <td class="num"><b>${useScore(p)}</b><div class="ubar"><i style="width:${useScore(p)}%"></i></div></td>
+        <td class="num">${p.tr ? p.tr.count.toLocaleString() : "-"}</td><td class="num">${ta.length >= 10 ? pct(ta.filter(a => a.ok).length / ta.length) : "-"}</td>
+        <td class="num">${p.list.length || "-"}</td><td class="num">${p.latest ? `${(p.first.rate * 100).toFixed(0)}% → ${(p.latest.rate * 100).toFixed(0)}%` : "-"}</td>
+        <td class="num" style="color:${gr > 0 ? "#0e8784" : "#6b8486"}">${gr == null ? "-" : (gr >= 0 ? "＋" : "－") + Math.abs(gr * 100).toFixed(0)}</td>
+        <td>${olTag(overall(p))}</td><td>${fmtDate(last)}</td></tr>`; }).join("")}
+      </tbody></table>`;
+  }
+  const rows = rkCompanyRows();
+  return head + `<table><thead><tr><th class="num">順位</th><th>会社名</th><th class="num">受講者</th><th class="num">利用者</th><th class="num">利用率</th><th class="num">平均活用度</th>
+    <th class="num">トレーニング<br>平均問題数</th><th class="num">実力テスト<br>受験率</th><th class="num">平均得点率</th><th class="num">評価A・B</th></tr></thead><tbody>
+    ${rows.map((r, i) => `<tr><td class="num">${i + 1}</td><td><a href="#" class="tCo" data-gid="${esc(r.g.gid)}">${esc(r.g.display)}</a></td><td class="num">${r.n}</td><td class="num">${r.users}</td>
+      <td class="num">${pct(r.useRate)}<div class="ubar"><i style="width:${(r.useRate * 100).toFixed(1)}%"></i></div></td><td class="num"><b>${r.score.toFixed(0)}</b></td>
+      <td class="num">${Math.round(r.trAvg).toLocaleString()}</td><td class="num">${pct(r.testRate)}</td><td class="num">${r.avgRate == null ? "-" : pct(r.avgRate)}</td><td class="num">${r.ab}</td></tr>`).join("")}
+    </tbody></table>`;
+}
+function rkCsv(){
+  const person = T.rk.mode === "person";
+  const out = person
+    ? [["順位", "氏名", "受講ID", "会社名", "種目", "級", "年度", "活用度", "トレーニング問題数", "トレーニング正答率", "実力テスト提出回数", "初回得点率", "最新得点率", "最新評価", "総合評価", "申込ID"],
+       ...rkPersonRows().map((p, i) => { const ta = taOf(p); return [i + 1, p.name, p.takeId, T.groups.get(p.gid).display, p.shumoku, p.kyu, p.year, useScore(p), p.tr ? p.tr.count : 0,
+          ta.length >= 10 ? (ta.filter(a => a.ok).length / ta.length * 100).toFixed(1) : "", p.list.length, p.first ? (p.first.rate * 100).toFixed(1) : "", p.latest ? (p.latest.rate * 100).toFixed(1) : "",
+          p.latest ? p.latest.grade : "", OUTLOOK[overall(p)].label, p.applyNo]; })]
+    : [["順位", "会社名", "受講者", "利用者", "利用率", "平均活用度", "トレーニング平均問題数", "実力テスト受験率", "平均得点率", "評価A・B"],
+       ...rkCompanyRows().map((r, i) => [i + 1, r.g.display, r.n, r.users, (r.useRate * 100).toFixed(1), r.score.toFixed(1), Math.round(r.trAvg), (r.testRate * 100).toFixed(1), r.avgRate == null ? "" : (r.avgRate * 100).toFixed(1), r.ab])];
+  const esc2 = v => { const t = String(v ?? ""); return /[",\n\r]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["﻿" + out.map(r => r.map(esc2).join(",")).join("\r\n")], { type: "text/csv" }));
+  a.download = `活用ランキング_${person ? "受講者" : "会社"}_${fmtDate(new Date()).replace(/\//g, "")}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+/* ---------- 受講者（会社別） ---------- */
+const useRank = p => p.latest ? 0 : p.tr ? 1 : 2;
+function tPersonsOf(o, gid){
+  return T.P.filter(p => (!o.year || p.year === o.year) && (!o.shumoku || p.shumoku === o.shumoku) && (!gid || p.gid === gid))
+    .sort((a, b) => a.cat.localeCompare(b.cat, "ja") || useRank(a) - useRank(b) || a.name.localeCompare(b.name, "ja") || a.takeId.localeCompare(b.takeId));
+}
+/** 総合評価：実力テストの評価 × 過去問トレーニングの量 */
+const overall = p => p.latest ? outlook(p.latest) : p.tr ? "－" : "×";
+function overallReason(p){
+  if(p.latest) return outlookReason(p.latest);
+  if(!p.tr) return "Webテストサービス（実力テスト・過去問トレーニング）の利用記録がありません。早めに過去問トレーニングから始めることをおすすめします。";
+  const min = +$("tTrMin").value || 500, c = p.tr ? p.tr.count : 0;
+  return `実力テストは未受験です（過去問トレーニング${c.toLocaleString()}問）。実力テストを受けると、合格の見込みと弱点分野が分かります。`;
+}
+/** 過去問トレーニングの全体平均（同じ年度・種目・級で、利用した人） */
+function trBench(year, shumoku, kyu){
+  const key = ["tr", year, shumoku, kyu].join("|");
+  if(T.benchCache[key]) return T.benchCache[key];
+  const xs = T.P.filter(p => p.tr && p.year === year && p.shumoku === shumoku && p.kyu === kyu);
+  return T.benchCache[key] = { n: xs.length, avg: xs.length ? xs.reduce((a, p) => a + p.tr.count, 0) / xs.length : 0 };
+}
+function overallBar(ps){
+  return `<div class="gbar">${Object.keys(OUTLOOK).map(k => { const n = ps.filter(p => overall(p) === k).length;
+    return n ? `<span style="flex:${n};background:${OUTLOOK[k].color}" title="${OUTLOOK[k].label} ${n}名">${n / ps.length > 0.1 ? `${k} ${n}` : ""}</span>` : ""; }).join("")}</div>`;
+}
+const avgOf = (xs, f) => xs.length ? xs.reduce((a, x) => a + f(x), 0) / xs.length : null;
 
 function tRenderCompanies(){
   const o = tOpts(), q = nk($("tSearch").value).toLowerCase();
-  const rows = tSelect(o);
-  const gids = new Set(rows.map(s => s.gid));
-  const list = [...T.groups.values()].filter(g => gids.has(g.gid))
+  const ps = tPersonsOf(o);
+  const by = new Map(); ps.forEach(p => (by.get(p.gid) || by.set(p.gid, []).get(p.gid)).push(p));
+  const list = [...by.keys()].map(gid => T.groups.get(gid))
     .filter(g => !q || [...g.names.keys()].some(n => nk(n).toLowerCase().includes(q)))
     .sort((a, b) => a.display.localeCompare(b.display, "ja"));
   return `<div class="row" style="margin-bottom:8px">
@@ -1211,22 +1494,21 @@ function tRenderCompanies(){
       <button id="tUnmergeBtn">☑した会社のまとめを解除</button>
       <span class="hint">会員IDが同じ申込と、表記ゆれ（（株）／株式会社・全角半角・空白）は自動でまとめています。</span>
     </div>
-    <table><thead><tr><th style="width:30px"></th><th>会社名</th><th class="num">申込ID</th><th class="num">受験者</th><th>種目</th><th class="num">平均得点率（最新回）</th></tr></thead><tbody>
+    <table><thead><tr><th style="width:30px"></th><th>会社名</th><th class="num">申込ID</th><th class="num">受講者</th><th class="num">実力テスト受験</th><th class="num">トレーニング利用</th><th>種目</th><th class="num">平均得点率（最新回）</th><th style="width:150px">総合評価</th></tr></thead><tbody>
     ${list.map(g => {
-      const gr = rows.filter(s => s.gid === g.gid), ps = tPersons(gr);
-      const avg = ps.length ? ps.reduce((a, p) => a + p.latest.rate, 0) / ps.length : 0;
+      const gp = by.get(g.gid), tp = gp.filter(p => p.latest), rp = gp.filter(p => p.tr);
       const variants = [...g.names.keys()];
       return `<tr><td><input type="checkbox" class="tChk" value="${esc(g.gid)}"></td>
         <td><a href="#" class="tCo" data-gid="${esc(g.gid)}">${esc(g.display)}</a>${variants.length > 1 ? `<div class="hint">表記：${variants.map(esc).join(" ／ ")}</div>` : ""}</td>
-        <td class="num">${g.applies.size}</td><td class="num">${ps.length}</td><td>${esc(uniq(gr.map(s => s.shumoku)).join("・"))}</td><td class="num">${pct(avg)}</td></tr>`;
+        <td class="num">${g.applies.size}</td><td class="num">${gp.length}</td><td class="num">${tp.length}</td><td class="num">${rp.length}</td>
+        <td>${esc(uniq(gp.map(p => p.shumoku)).join("・"))}</td><td class="num">${tp.length ? pct(avgOf(tp, p => p.latest.rate)) : "-"}</td><td>${overallBar(gp)}</td></tr>`;
     }).join("")}</tbody></table>`;
 }
 
 function tRenderCompanyDetail(g){
   const o = tOpts();
-  const rows = tSelect(o, { gid: g.gid });
-  const ps = tPersons(rows);
-  const shs = uniq(rows.map(s => s.shumoku));
+  const ps = tPersonsOf(o, g.gid);
+  const cats = uniq(ps.map(p => p.cat));
   return `<div class="row" style="margin-bottom:10px;align-items:center">
       <button id="tBack">← 会社一覧へ</button>
       <h3 style="margin:0;font-size:16px">${esc(g.display)}</h3>
@@ -1238,17 +1520,24 @@ function tRenderCompanyDetail(g){
       <button id="tPdfPersonal">受講者配布用PDF（1人1枚・本人向け）</button>
       <span class="hint">印刷画面で「背景のグラフィック」にチェックを入れてください。</span>
     </div>
-    ${shs.map(sh => {
-      const pr = ps.filter(p => p.latest.shumoku === sh);
-      const y = pr[0].latest.year, b = bench(y, sh);
-      const avg = pr.reduce((a, p) => a + p.latest.rate, 0) / pr.length;
-      return `<h3 class="sec">${esc(sh)}（${pr.length}名）　会社平均 ${pct(avg)}／全体平均 ${pct(b.rate)}</h3>
-      <table><thead><tr><th>氏名</th><th>受講ID</th><th class="num">回数</th><th class="num">初回</th><th class="num">最新</th><th>評価</th><th class="num">トレーニング</th><th>合格見込み</th><th>最新の解答日</th><th></th></tr></thead><tbody>
-      ${pr.map(p => `<tr><td>${esc(p.latest.name)}</td><td>${esc(p.latest.takeId)}</td><td class="num">${p.list.length}</td>
-        <td class="num">${pct(p.first.rate)}</td><td class="num"><b>${p.latest.score}/${p.latest.full}</b>（${pct(p.latest.rate)}）</td>
-        <td><span class="gtag" style="background:${GRADE_COLORS[gradeLetter(p.latest.grade)]}">${esc(p.latest.grade || "-")}</span></td>
-        <td class="num">${trOf(p.latest) ? trCount(p.latest).toLocaleString() + "問" : "-"}</td><td>${olTag(outlook(p.latest))}</td>
-        <td>${fmtDate(p.latest.at)}</td><td>${serious(p.latest, o) ? "" : `<span class="hint">⚠解答が少ない</span>`}</td></tr>`).join("")}
+    ${cats.map(cat => {
+      const pr = ps.filter(p => p.cat === cat), tp = pr.filter(p => p.latest), rp = pr.filter(p => p.tr);
+      const b = tp.length ? bench(tp[0].latest.year, tp[0].latest.shumoku) : null;
+      const tb = trBench(pr[0].year, pr[0].shumoku, pr[0].kyu);
+      return `<h3 class="sec">${esc(cat)}（${pr.length}名）
+        <span class="secsub">実力テスト ${tp.length}名受験${tp.length ? `・平均 ${pct(avgOf(tp, p => p.latest.rate))}（全体 ${pct(b.rate)}）` : ""}
+        ／ 過去問トレーニング ${rp.length}名利用${rp.length ? `・平均 ${Math.round(avgOf(rp, p => p.tr.count)).toLocaleString()}問（全体 ${Math.round(tb.avg).toLocaleString()}問）` : ""}</span></h3>
+      <table><thead>
+        <tr><th rowspan="2">氏名</th><th rowspan="2">受講ID</th><th colspan="4" class="grp">実力テスト</th><th colspan="3" class="grp">過去問トレーニング</th><th rowspan="2">総合評価</th><th rowspan="2">備考</th></tr>
+        <tr><th class="num">回数</th><th class="num">初回</th><th class="num">最新</th><th>評価</th><th class="num">解いた問題数</th><th>最終利用日</th><th class="num">正答率（読込分）</th></tr>
+      </thead><tbody>
+      ${pr.map(p => `<tr><td>${p.name ? esc(p.name) : `<span class="hint">（名簿のみ）</span>`}</td><td>${esc(p.takeId)}</td>
+        ${p.latest ? `<td class="num">${p.list.length}</td><td class="num">${pct(p.first.rate)}</td><td class="num"><b>${p.latest.score}/${p.latest.full}</b>（${pct(p.latest.rate)}）</td>
+          <td><span class="gtag" style="background:${GRADE_COLORS[gradeLetter(p.latest.grade)]}">${esc(p.latest.grade || "-")}</span></td>`
+          : `<td colspan="4" class="hint" style="text-align:center">未受験</td>`}
+        ${p.tr ? `<td class="num">${p.tr.count.toLocaleString()}問</td><td>${fmtDate(p.tr.lastAt)}</td><td class="num">${taOf(p).length ? `${pct(taOf(p).filter(a => a.ok).length / taOf(p).length)}<span class="hint">（${taOf(p).length}問）</span>` : "-"}</td>` : `<td colspan="3" class="hint" style="text-align:center">利用なし</td>`}
+        <td>${olTag(overall(p))}</td>
+        <td>${p.latest && !serious(p.latest, o) ? `<span class="hint">⚠外れ値：${esc(outlierReason(p.latest, o))}</span>` : ""}</td></tr>`).join("")}
       </tbody></table>`;
     }).join("")}`;
 }
@@ -1271,113 +1560,166 @@ function svgFieldChart(items){
   });
   return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
 }
+/** 実力テストと過去問トレーニングの分野別正答率を1つに（同じ分野を並べる） */
+function svgDualChart(rows){
+  const W = 700, rowH = 30, L = 150, R = 92, H = rows.length * rowH + 22, bw = W - L - R;
+  let g = "";
+  [0, 25, 50, 75, 100].forEach(v => { const x = L + bw * v / 100; g += `<line x1="${x}" x2="${x}" y1="0" y2="${H - 18}" stroke="#e3efee"/><text x="${x}" y="${H - 6}" font-size="9" text-anchor="middle" fill="#6b8486">${v}%</text>`; });
+  rows.forEach((r, i) => {
+    const y = i * rowH + 3;
+    g += `<text x="${L - 6}" y="${y + 15}" font-size="10.5" text-anchor="end" fill="#22383a">${esc(r.field)}</text>`;
+    [[r.t, r.tAvg, "#14a3a0", 0, "テスト"], [r.r, r.rAvg, "#8fd3f4", 12, "トレ"]].forEach(([v, avg, col, dy, lab]) => {
+      g += `<rect x="${L}" y="${y + dy}" width="${bw}" height="10" rx="2" fill="#f2faf9"/>`;
+      if(v == null){ g += `<text x="${L + bw + 6}" y="${y + dy + 9}" font-size="8.5" fill="#9aa5b1">${lab} －</text>`; return; }
+      const c = avg != null && v < avg - 0.05 ? "#ef8a4c" : col;
+      g += `<rect x="${L}" y="${y + dy}" width="${Math.max(0, bw * v)}" height="10" rx="2" fill="${c}"/>
+            <text x="${L + bw + 6}" y="${y + dy + 9}" font-size="9" fill="#22383a">${lab} ${(v * 100).toFixed(0)}%</text>`;
+      if(avg != null) g += `<line x1="${L + bw * avg}" x2="${L + bw * avg}" y1="${y + dy - 1}" y2="${y + dy + 11}" stroke="#22383a" stroke-width="2"/>`;
+    });
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${g}</svg>`;
+}
+const DUAL_LEGEND = `<div class="legend"><span><i style="background:#14a3a0"></i>実力テスト</span><span><i style="background:#8fd3f4"></i>過去問トレーニング</span><span><i style="background:#ef8a4c"></i>全体平均より5%以上低い</span><span><i style="background:#22383a;width:0.6mm"></i>全体平均</span></div>`;
+function dualRows(testItems, trItems){
+  const m = new Map();
+  testItems.forEach(it => m.set(it.field, { field: it.field, t: it.rate, tAvg: it.avg, r: null, rAvg: null }));
+  trItems.forEach(it => { const x = m.get(it.field) || { field: it.field, t: null, tAvg: null }; x.r = it.rate; x.rAvg = it.avg; m.set(it.field, x); });
+  return [...m.values()].slice(0, 9);
+}
+
 function tPersonPage(p, g, ctx, personal){
-  const s = p.latest, b = bench(s.year, s.shumoku);
-  const fs = (T.F[s.aid] || []).filter(f => f.a);
+  const s = p.latest, b = s ? bench(s.year, s.shumoku) : null, tb = trBench(p.year, p.shumoku, p.kyu);
+  const fs = s ? (T.F[s.aid] || []).filter(f => f.a) : [];
   const items = fs.map(f => { const bx = b.fields.get(f.field); return { field: f.field, rate: f.ok / f.a, avg: bx && bx.a ? bx.ok / bx.a : null, f }; });
   let weak = items.filter(it => it.rate < 0.6 || (it.avg != null && it.rate < it.avg - 0.05)).sort((a, b) => a.rate - b.rate).slice(0, 3);
   if(!weak.length && items.length) weak = [...items].sort((a, b) => a.rate - b.rate).slice(0, 1);
-  const L = gradeLetter(s.grade);
-  const hist = p.list.length > 12 ? [p.list[0], ...p.list.slice(-11)] : p.list;
+  const L = s ? gradeLetter(s.grade) : "-", k = overall(p);
+  const hist = p.list.length > 10 ? [p.list[0], ...p.list.slice(-9)] : p.list;
   return `
-  <section class="rep${fs.length > 8 ? " dense" : ""}">
+  <section class="rep${(fs.length > 7 && p.list.length > 1) || (s && taOf(p).length >= 10 && p.list.length > 1) ? " dense" : ""}">
     <div class="band"></div>
     <div class="top">
-      <div class="to">${personal ? `${esc(s.name)}　様` : `${esc(g.display)}　御中`}</div>
+      <div class="to">${personal ? `${esc(p.name)}　様` : `${esc(g.display)}　御中`}</div>
       <div class="issuer">作成日：${fmtDate(new Date())}<br>${esc(ctx.issuer)}</div>
     </div>
-    <h1>実力テスト 結果報告</h1>
+    <h1>Webテストサービス 結果報告</h1>
     <div class="card">
       <div class="who">
-        <div class="nm">${esc(s.name)}<small>様</small></div>
-        <div class="sub">${esc(s.course)}<br>${personal ? "" : `受講ID：${esc(s.takeId)}<br>`}最新の解答日：${fmtDate(s.at)}（${s.attempt}回目）</div>
+        <div class="nm">${esc(p.name)}<small>様</small></div>
+        <div class="sub">${esc(p.course || p.cat)}${personal ? "" : `<br>受講ID：${esc(p.takeId)}`}${s ? `<br>実力テスト：<b>最終実施日 ${fmtDate(s.at)}</b>（${p.list.length}回受験）` : ""}</div>
       </div>
-      <div class="kpi"><div class="k">得点（最新）</div><div class="v">${s.score}<small> / ${s.full}点</small></div><div class="k">${pct(s.rate)}</div></div>
-      <div class="kpi"><div class="k">評価</div><div class="v" style="color:${GRADE_COLORS[L]};font-size:22pt">${esc(s.grade || "-")}</div><div class="k">全体平均 ${pct(b.rate)}</div></div>
-      ${trOf(s) ? `<div class="kpi"><div class="k">過去問トレーニング</div><div class="v">${trCount(s).toLocaleString()}<small> 問</small></div><div class="k">最終 ${fmtDate(trOf(s).lastAt)}</div></div>` : ""}
+      <div class="kpi"><div class="k">実力テスト（最新）</div>${s ? `<div class="v">${s.score}<small> / ${s.full}点</small></div><div class="k">評価 <b style="color:${GRADE_COLORS[L]}">${esc(s.grade || "-")}</b>（全体平均 ${pct(b.rate)}）</div>${p.list.length > 1 ? `<div class="k" style="color:${growth(p) >= 0 ? "#0e8784" : "#c2410c"};font-weight:700">初回 ${(p.first.rate * 100).toFixed(0)}% → 最新 ${(s.rate * 100).toFixed(0)}%（${growthTxt(p, true)}）</div>` : ""}` : `<div class="v" style="color:#9aa5b1;font-size:13pt">未受験</div>`}</div>
+      <div class="kpi"><div class="k">過去問トレーニング</div>${p.tr ? `<div class="v">${p.tr.count.toLocaleString()}<small> 問</small></div><div class="k">全体平均 ${Math.round(tb.avg).toLocaleString()}問</div>` : `<div class="v" style="color:#9aa5b1;font-size:13pt">利用なし</div>`}</div>
     </div>
-    ${!personal ? `<div class="olbox" style="border-color:${OUTLOOK[outlook(s)].color}"><b style="color:${OUTLOOK[outlook(s)].color}">合格見込み：${outlook(s)} ${OUTLOOK[outlook(s)].label}</b><span>${esc(outlookReason(s))}<br><span style="color:#6b8486;font-size:8pt">※実力テストの評価と過去問トレーニングの量から見た目安です</span></span></div>` : ""}
-    ${s.comment ? `<div class="note" style="margin:-2mm 0 5mm">${esc(s.comment)}</div>` : ""}
-    <h2>分野ごとの正答率</h2>
-    <div class="chart">${svgFieldChart(items)}
-      <div class="legend"><span><i style="background:#14a3a0"></i>本人</span><span><i style="background:#ef8a4c"></i>全体平均より5%以上低い</span><span><i style="background:#22383a;width:0.6mm"></i>全体平均</span></div></div>
-    ${weak.length ? `<h2>重点的に復習したい分野</h2>
-      <table><thead><tr><th style="width:9em">分野</th><th style="width:6.5em">正答率</th><th>アドバイス</th></tr></thead><tbody>
-      ${weak.map(w => `<tr><td>${esc(w.field)}</td><td class="num">${(w.rate * 100).toFixed(0)}%（${w.f.ok}/${w.f.a}）</td><td style="font-size:8.5pt">${esc(w.f.comment)}</td></tr>`).join("")}</tbody></table>` : ""}
-    ${p.list.length > 1 ? `<h2 style="margin-top:4mm">得点の推移</h2>
-      <table><thead><tr><th>回</th>${hist.map(x => `<th class="num">${x.attempt}回目</th>`).join("")}</tr></thead><tbody>
-      <tr><td>解答日</td>${hist.map(x => `<td class="num" style="font-size:8pt">${fmtDate(x.at).slice(5)}</td>`).join("")}</tr>
-      <tr><td>得点率</td>${hist.map(x => `<td class="num">${(x.rate * 100).toFixed(0)}%</td>`).join("")}</tr>
-      <tr><td>評価</td>${hist.map(x => `<td class="num">${esc(x.grade || "-")}</td>`).join("")}</tr></tbody></table>
-      <div class="small">初回 ${pct(p.first.rate)} → 最新 ${pct(s.rate)}（${s.rate >= p.first.rate ? "＋" : "－"}${Math.abs((s.rate - p.first.rate) * 100).toFixed(1)}ポイント）</div>` : ""}
-    <div style="font-size:8pt;color:#6b8486;margin-top:3mm">※全体平均は、同じ年度・種目の受験者（各受講者の${{first: "初回", latest: "最新回", all: "全回"}[tOpts().mode]}）の平均です。解答提出後は、問題と解答解説をダウンロードして復習できます。</div>
-    <div class="foot"><span>${personal ? esc(s.name) + " 様" : esc(g.display)}</span><span>${esc(s.shumoku)}</span></div>
+    ${!personal ? `<div class="olbox" style="border-color:${OUTLOOK[k].color}"><b style="color:${OUTLOOK[k].color}">総合評価：${k} ${OUTLOOK[k].label}</b><span>${esc(overallReason(p))}<br><span style="color:#6b8486;font-size:8pt">※実力テストの評価と過去問トレーニングの量から見た目安です</span></span></div>` : ""}
+
+    <h2>実力テスト</h2>
+    ${s ? `
+      ${s.comment ? `<div class="note" style="margin:0 0 4mm">${esc(s.comment)}</div>` : ""}
+      ${taOf(p).length >= 10
+        ? `<div class="small" style="margin-bottom:1mm">分野ごとの正答率（実力テスト：最新回・${fmtDate(s.at)}・${s.attempt}回目／過去問トレーニング：${taOf(p).length.toLocaleString()}問を集計）</div>
+           <div class="chart">${svgDualChart(dualRows(items, taItems(taOf(p), taBench(taOf(p)[0].shumoku, taOf(p)[0].kyu))))}${DUAL_LEGEND}</div>`
+        : `<div class="small" style="margin-bottom:1mm">分野ごとの正答率（最新回・${fmtDate(s.at)}・${s.attempt}回目）</div>
+           <div class="chart">${svgFieldChart(items)}
+           <div class="legend"><span><i style="background:#14a3a0"></i>本人</span><span><i style="background:#ef8a4c"></i>全体平均より5%以上低い</span><span><i style="background:#22383a;width:0.6mm"></i>全体平均</span></div></div>`}
+      ${(() => {
+        const rows = weak.map(w => ({ field: w.field, src: "実力テスト", rate: w.rate, detail: `${w.f.ok}/${w.f.a}`, comment: w.f.comment }));
+        if(taOf(p).length >= 10){
+          const tb2 = taBench(taOf(p)[0].shumoku, taOf(p)[0].kyu);
+          taItems(taOf(p), tb2).filter(it => it.n >= 5 && (it.rate < 0.6 || (it.avg != null && it.rate < it.avg - 0.05)))
+            .sort((a, b) => a.rate - b.rate).slice(0, 2)
+            .forEach(it => rows.push({ field: it.field, src: "過去問トレーニング", rate: it.rate, detail: `${it.n}問中`,
+              comment: (items.find(x => x.field === it.field) || {}).f?.comment || `過去問トレーニングでの正答率が${it.avg != null ? "全体平均（" + (it.avg * 100).toFixed(0) + "%）より低く" : "低く"}なっています。解説を確認しながら繰り返し演習しましょう。` }));
+        }
+        return rows.length ? `<table style="margin-bottom:3mm"><thead><tr><th style="width:9em">重点的に復習したい分野</th><th style="width:7.5em">どこで</th><th style="width:7em">正答率</th><th>アドバイス</th></tr></thead><tbody>
+          ${rows.map(w => `<tr><td>${esc(w.field)}</td><td style="font-size:8.5pt">${w.src}</td><td class="num">${(w.rate * 100).toFixed(0)}%（${w.detail}）</td><td style="font-size:8.5pt">${esc(w.comment)}</td></tr>`).join("")}</tbody></table>` : "";
+      })()}
+      ${p.list.length > 1 ? `<table><thead><tr><th>得点の推移</th>${hist.map(x => `<th class="num">${x.attempt}回目</th>`).join("")}</tr></thead><tbody>
+        <tr><td>実施日</td>${hist.map(x => `<td class="num" style="font-size:8pt">${fmtDate(x.at).slice(5)}</td>`).join("")}</tr>
+        <tr><td>得点率</td>${hist.map(x => `<td class="num">${(x.rate * 100).toFixed(0)}%</td>`).join("")}</tr>
+        <tr><td>評価</td>${hist.map(x => `<td class="num">${esc(x.grade || "-")}</td>`).join("")}</tr></tbody></table>
+        <div class="small"><b>初回 ${pct(p.first.rate)}（${fmtDate(p.first.at)}）→ 最新 ${pct(s.rate)}（${fmtDate(s.at)}）：${growthTxt(p)}</b>　受験期間 ${Math.max(0, Math.round((s.at - p.first.at) / DAY))}日・${p.list.length}回</div>` : ""}`
+    : `<div class="note">実力テストは未受験です。受験すると、本試験形式での得点・評価と、分野ごとの弱点が分かります。</div>`}
+
+    <h2 style="margin-top:4mm">過去問トレーニング</h2>
+    ${p.tr ? `<table><thead><tr><th>解いた問題数（累計）</th><th>同じ種目・級の利用者平均</th><th>最終利用日</th>${taOf(p).length ? "<th>正答率</th>" : ""}</tr></thead><tbody>
+      <tr><td class="num"><b>${p.tr.count.toLocaleString()}問</b></td><td class="num">${Math.round(tb.avg).toLocaleString()}問（${tb.n.toLocaleString()}名）</td><td>${fmtDate(p.tr.lastAt)}</td>${taOf(p).length ? `<td class="num"><b>${pct(taOf(p).filter(a => a.ok).length / taOf(p).length)}</b><span style="font-size:8pt">（${taOf(p).length.toLocaleString()}問を集計）</span></td>` : ""}</tr></tbody></table>
+      ${!s && taOf(p).length >= 10 ? (() => { const tb2 = taBench(taOf(p)[0].shumoku, taOf(p)[0].kyu), its = taItems(taOf(p), tb2).slice(0, 8);
+        return `<div class="small" style="margin:2mm 0 1mm">過去問トレーニングの分野別正答率（全体平均＝同じ種目・級の利用者）</div><div class="chart">${svgFieldChart(its)}</div>`; })() : ""}`
+      : `<div class="note">過去問トレーニングの利用記録はありません。分野・年度を選んで繰り返し演習できます。</div>`}
+    <div class="foot"><span>${personal ? esc(p.name) + " 様" : esc(g.display)}</span><span>※全体平均は同じ年度・種目の受講者の平均　${esc(p.cat)}</span></div>
   </section>`;
 }
 function tCompanyCover(g, ps, ctx){
-  const shs = uniq(ps.map(p => p.latest.shumoku));
-  return shs.map(sh => {
-    const pr = ps.filter(p => p.latest.shumoku === sh), y = pr[0].latest.year, b = bench(y, sh);
-    const avg = pr.reduce((a, p) => a + p.latest.rate, 0) / pr.length;
-    const cf = fieldRates(pr.map(p => p.latest));
+  return uniq(ps.map(p => p.cat)).map(cat => {
+    const pr = ps.filter(p => p.cat === cat), tp = pr.filter(p => p.latest), rp = pr.filter(p => p.tr);
+    const b = tp.length ? bench(tp[0].latest.year, tp[0].latest.shumoku) : null, tb = trBench(pr[0].year, pr[0].shumoku, pr[0].kyu);
+    const avg = tp.length ? avgOf(tp, p => p.latest.rate) : null, trAvg = rp.length ? avgOf(rp, p => p.tr.count) : null;
+    const cf = fieldRates(tp.map(p => p.latest));
     const items = [...cf.entries()].filter(([, x]) => x.a).map(([f, x]) => { const bx = b.fields.get(f); return { field: f, rate: x.ok / x.a, avg: bx && bx.a ? bx.ok / bx.a : null }; });
-    const passLine = pr.filter(p => ["A", "B"].includes(gradeLetter(p.latest.grade))).length;
-    const diffs = items.filter(it => it.avg != null).map(it => ({ ...it, d: it.rate - it.avg })).sort((a, b) => a.d - b.d);
+    const ab = tp.filter(p => ["A", "B"].includes(gradeLetter(p.latest.grade))).length;
+    const cmpPct = (v, base) => `<div class="cmp ${v >= base ? "up" : "down"}">全体平均 ${pct(base)}<br>${v >= base ? "▲" : "▼"} ${Math.abs((v - base) * 100).toFixed(1)}ポイント</div>`;
     return `
     <section class="rep">
       <div class="band"></div>
       <div class="top"><div class="to">${esc(g.display)}　御中</div><div class="issuer">作成日：${fmtDate(new Date())}<br>${esc(ctx.issuer)}</div></div>
-      <h1>実力テスト 結果報告</h1>
-      <div class="sumhead">${esc(pr[0].latest.course)}<span>受験者 ${pr.length}名</span></div>
+      <h1>Webテストサービス 結果報告</h1>
+      <div class="sumhead">${esc(cat)}<span>受講者 ${pr.length}名</span></div>
       <div class="kpis">
-        <div class="kpibox"><div class="k">受験者数</div><div class="v">${pr.length}<small> 名</small></div><div class="cmp">&nbsp;</div></div>
-        <div class="kpibox"><div class="k">平均得点率（最新回）</div><div class="v">${pct(avg)}</div><div class="cmp ${avg >= b.rate ? "up" : "down"}">全体平均 ${pct(b.rate)}<br>${avg >= b.rate ? "▲" : "▼"} ${Math.abs((avg - b.rate) * 100).toFixed(1)}ポイント</div></div>
-        <div class="kpibox"><div class="k">評価A・Bの人数</div><div class="v">${passLine}<small> 名</small></div><div class="cmp">${pct(passLine / pr.length)}</div></div>
-        <div class="kpibox"><div class="k">トレーニング平均</div><div class="v">${Math.round(pr.reduce((a, p) => a + trCount(p.latest), 0) / pr.length).toLocaleString()}<small> 問</small></div><div class="cmp">実力テスト平均 ${(pr.reduce((a, p) => a + p.list.length, 0) / pr.length).toFixed(1)}回</div></div>
+        <div class="kpibox"><div class="k">実力テスト 受験</div><div class="v">${tp.length}<small> / ${pr.length}名</small></div><div class="cmp">受験率 ${pct(tp.length / pr.length)}${(() => { const m = tp.filter(p => p.list.length > 1); return m.length ? `<br>複数回 ${m.length}名・平均 ${avgOf(m, growth) >= 0 ? "＋" : "－"}${Math.abs(avgOf(m, growth) * 100).toFixed(1)}pt` : ""; })()}</div></div>
+        <div class="kpibox"><div class="k">実力テスト 平均得点率</div><div class="v">${avg == null ? "-" : pct(avg)}</div>${avg == null ? `<div class="cmp">&nbsp;</div>` : cmpPct(avg, b.rate)}</div>
+        <div class="kpibox"><div class="k">過去問トレーニング 利用</div><div class="v">${rp.length}<small> / ${pr.length}名</small></div><div class="cmp">利用率 ${pct(rp.length / pr.length)}</div></div>
+        <div class="kpibox"><div class="k">トレーニング 平均問題数</div><div class="v">${trAvg == null ? "-" : Math.round(trAvg).toLocaleString()}<small> 問</small></div><div class="cmp">全体平均 ${Math.round(tb.avg).toLocaleString()}問</div></div>
       </div>
-      <h2>評価の分布</h2>
-      ${gradeBar(pr.map(p => p.latest))}
-      <h2 style="margin-top:5mm">合格見込み（評価 × 過去問トレーニング）</h2>
-      <div class="gbar">${Object.keys(OUTLOOK).map(k => { const n = pr.filter(p => outlook(p.latest) === k).length;
-        return n ? `<span style="flex:${n};background:${OUTLOOK[k].color}">${k} ${OUTLOOK[k].label} ${n}名</span>` : ""; }).join("")}</div>
-      <div class="small" style="margin-top:1mm">◎評価A・B＋トレーニング${(+$("tTrMin").value || 500).toLocaleString()}問以上／○あと一歩／△要努力／▲要フォロー</div>
-      <h2 style="margin-top:5mm">分野ごとの正答率（御社平均と全体平均）</h2>
+      <h2>総合評価（実力テスト × 過去問トレーニング）</h2>
+      ${overallBar(pr)}
+      <div class="small" style="margin-top:1mm">◎合格圏（評価A・B＋トレーニング${(+$("tTrMin").value || 500).toLocaleString()}問以上）／○あと一歩／△要努力／▲要フォロー（評価D・E）／－実力テスト未受験／×未利用</div>
+      ${tp.length ? `
+      <h2 style="margin-top:5mm">実力テストの評価の分布（評価A・B：${ab}名）</h2>
+      ${gradeBar(tp.map(p => p.latest))}
+      ${(() => { const ta = pr.flatMap(p => taOf(p));
+        if(ta.length >= 30) return `<h2 style="margin-top:5mm">分野ごとの正答率（御社平均と全体平均）</h2><div class="chart">${svgDualChart(dualRows(items, taItems(ta, taBench(ta[0].shumoku, pr[0].kyu))))}${DUAL_LEGEND}</div>`;
+        return `<h2 style="margin-top:5mm">分野ごとの正答率（御社平均と全体平均）</h2>
       <div class="chart">${svgFieldChart(items)}
-        <div class="legend"><span><i style="background:#14a3a0"></i>御社平均</span><span><i style="background:#ef8a4c"></i>全体平均より5%以上低い</span><span><i style="background:#22383a;width:0.6mm"></i>全体平均</span></div></div>
-      ${diffs.length ? `<div class="hours3" style="grid-template-columns:repeat(2,1fr)">
-        <div><b>${esc(diffs[0].field)}</b>${diffs[0].d < 0 ? "全体平均を最も下回っている分野" : "全分野で全体平均以上。相対的に伸びしろのある分野"}（${diffs[0].d >= 0 ? "＋" : "－"}${Math.abs(diffs[0].d * 100).toFixed(1)}ポイント）</div>
-        <div><b>${esc(diffs[diffs.length - 1].field)}</b>御社が最も得意な分野（${diffs[diffs.length - 1].d >= 0 ? "＋" : "－"}${Math.abs(diffs[diffs.length - 1].d * 100).toFixed(1)}ポイント）</div>
-      </div>` : ""}
-      <div class="foot"><span>${esc(g.display)}</span><span>${esc(sh)} サマリー</span></div>
+        <div class="legend"><span><i style="background:#14a3a0"></i>御社平均</span><span><i style="background:#ef8a4c"></i>全体平均より5%以上低い</span><span><i style="background:#22383a;width:0.6mm"></i>全体平均</span></div></div>`; })()}` : `<div class="note" style="margin-top:5mm">実力テストの受験者がいないため、分野ごとの分析はありません。</div>`}
+      ${(() => { const ta = pr.flatMap(p => taOf(p)); if(ta.length < 30 || tp.length) return "";
+        const its = taItems(ta, taBench(ta[0].shumoku, pr[0].kyu)).slice(0, 8);
+        return `<h2 style="margin-top:4mm">過去問トレーニングの分野別正答率（御社平均と全体平均・${ta.length.toLocaleString()}問）</h2><div class="chart">${svgFieldChart(its)}</div>`; })()}
+      <div class="foot"><span>${esc(g.display)}</span><span>${esc(cat)} サマリー</span></div>
     </section>
     <section class="rep flow${pr.length > 30 ? " dense" : ""}">
       <div class="band"></div>
-      <h2>受験者一覧　<span style="font-weight:400;font-size:9pt">${esc(sh)}</span></h2>
-      <table><thead><tr><th style="width:3em">No.</th><th>氏名</th><th class="num">回数</th><th class="num">初回</th><th class="num">最新</th><th>評価</th><th class="num">トレーニング</th><th>見込み</th><th>最も弱い分野</th></tr></thead><tbody>
-      ${pr.map((p, i) => { const fs = (T.F[p.latest.aid] || []).filter(f => f.a).sort((a, b) => a.ok / a.a - b.ok / b.a);
-        return `<tr><td class="num">${i + 1}</td><td>${esc(p.latest.name)}</td><td class="num">${p.list.length}</td><td class="num">${(p.first.rate * 100).toFixed(0)}%</td>
-        <td class="num">${p.latest.score}/${p.latest.full}（${(p.latest.rate * 100).toFixed(0)}%）</td><td style="text-align:center"><span class="gtag" style="background:${GRADE_COLORS[gradeLetter(p.latest.grade)]}">${esc(p.latest.grade || "-")}</span></td>
-        <td class="num">${trCount(p.latest).toLocaleString()}</td><td style="text-align:center;font-weight:700;color:${OUTLOOK[outlook(p.latest)].color}">${outlook(p.latest)}</td>
+      <h2>受講者一覧　<span style="font-weight:400;font-size:9pt">${esc(cat)}</span></h2>
+      <table><thead>
+        <tr><th rowspan="2" style="width:2.2em">No.</th><th rowspan="2">氏名</th><th colspan="5" style="text-align:center">実力テスト</th><th rowspan="2" class="num">過去問<br>トレーニング</th><th rowspan="2">総合評価</th><th rowspan="2">最も弱い分野</th></tr>
+        <tr><th class="num">回数</th><th class="num">初回→最新</th><th class="num">伸び</th><th>最終実施日</th><th>評価</th></tr></thead><tbody>
+      ${pr.map((p, i) => { const fs = p.latest ? (T.F[p.latest.aid] || []).filter(f => f.a).sort((a, b) => a.ok / a.a - b.ok / b.a) : [];
+        return `<tr><td class="num">${i + 1}</td><td style="white-space:nowrap">${p.name ? esc(p.name) : `<span style="color:#9aa5b1">ID ${esc(p.takeId)}</span>`}</td>
+        ${p.latest ? `<td class="num">${p.list.length}</td><td class="num" style="white-space:nowrap">${p.list.length > 1 ? `${(p.first.rate * 100).toFixed(0)}→` : ""}${(p.latest.rate * 100).toFixed(0)}%</td>
+          <td class="num" style="white-space:nowrap;color:${(growth(p) ?? 0) >= 0 ? "#0e8784" : "#c2410c"}">${growthTxt(p, true)}</td><td style="white-space:nowrap">${fmtDate(p.latest.at)}</td>
+          <td style="text-align:center"><span class="gtag" style="background:${GRADE_COLORS[gradeLetter(p.latest.grade)]}">${esc(p.latest.grade || "-")}</span></td>` : `<td colspan="5" style="text-align:center;color:#9aa5b1">未受験</td>`}
+        <td class="num">${p.tr ? p.tr.count.toLocaleString() + "問" : "<span style='color:#9aa5b1'>-</span>"}</td>
+        <td style="font-weight:700;color:${OUTLOOK[overall(p)].color}">${overall(p)} ${OUTLOOK[overall(p)].label}</td>
         <td>${fs[0] ? `${esc(fs[0].field)}（${Math.round(fs[0].ok / fs[0].a * 100)}%）` : ""}</td></tr>`; }).join("")}
       </tbody></table>
-      <div class="foot"><span>${esc(g.display)}</span><span>${esc(sh)} 受験者一覧</span></div>
+
     </section>`;
   }).join("");
 }
 function tPrint(personal){
   const g = T.groups.get(T.company); if(!g) return;
-  const ps = tPersons(tSelect(tOpts(), { gid: g.gid }));
-  if(!ps.length){ alert("出力する受験者がいません"); return; }
+  const ps = tPersonsOf(tOpts(), g.gid);
+  if(!ps.length){ alert("出力する受講者がいません"); return; }
   const ctx = { issuer: $("tIssuer").value.trim() };
-  $("printArea").innerHTML = (personal ? "" : tCompanyCover(g, ps, ctx)) + ps.map(p => tPersonPage(p, g, ctx, personal)).join("");
+  $("printArea").innerHTML = (personal ? "" : tCompanyCover(g, ps, ctx)) + ps.filter(p => p.latest || p.tr).map(p => tPersonPage(p, g, ctx, personal)).join("");
   const old = document.title;
-  document.title = `実力テスト結果_${g.display}_${personal ? "受講者配布用_" : ""}${fmtDate(new Date()).replace(/\//g, "")}`;
+  document.title = `Webテストサービス結果_${g.display}_${personal ? "受講者配布用_" : ""}${fmtDate(new Date()).replace(/\//g, "")}`;
   setTimeout(() => { window.print(); document.title = old; }, 50);
 }
 
 /* ---------- イベント ---------- */
 (function initTest(){
-  [["tDrop", "tFile", "test"], ["tDropTr", "tFileTr", "training"]].forEach(([d, inp, want]) => {
+  [["tDrop", "tFile", "test"], ["tDropR", "tFileR", "roster"], ["tDropTr", "tFileTr", "training"]].forEach(([d, inp, want]) => {
     const drop = $(d);
     drop.addEventListener("click", () => $(inp).click());
     $(inp).addEventListener("change", e => { const fs = [...e.target.files]; e.target.value = ""; tHandleFiles(fs, want); });
@@ -1389,15 +1731,22 @@ function tPrint(personal){
     if(!confirm("保存している実力テストのCSVをすべて消します。よろしいですか？（会社のまとめ設定は残ります）")) return;
     await tStore(st => st.clear()); T.files = {}; tRebuild();
   });
-  ["tYear", "tShumoku", "tMode", "tMinAns", "tMinRate", "tMinN", "tTrMin"].forEach(id => $(id).addEventListener("change", tRender));
+  ["tYear", "tShumoku", "tMode", "tMinAns", "tMinRate", "tMaxRate", "tMinN", "tTrMin"].forEach(id => $(id).addEventListener("change", tRender));
   $("tSearch").addEventListener("input", () => { if(T.view === "company" && !T.company) tRender(); });
   document.querySelectorAll(".ttab").forEach(t => t.addEventListener("click", () => {
     document.querySelectorAll(".ttab").forEach(x => x.classList.remove("active"));
     t.classList.add("active"); T.view = t.dataset.view; T.company = ""; tRender();
   }));
+  $("tView").addEventListener("change", e => {
+    const m = { rkMode: "mode", rkKyu: "kyu", rkBy: "by", rkTop: "top", rkMinN: "minN" }[e.target.id];
+    if(m){ T.rk[m] = e.target.value; if(m === "mode") T.rk.by = "score"; tRender(); }
+  });
   $("tView").addEventListener("click", e => {
     const a = e.target.closest(".tCo");
-    if(a){ e.preventDefault(); T.company = a.dataset.gid; tRender(); return; }
+    if(a){ e.preventDefault(); T.company = a.dataset.gid;
+      if(T.view !== "company"){ T.view = "company"; document.querySelectorAll(".ttab").forEach(x => x.classList.toggle("active", x.dataset.view === "company")); }
+      tRender(); return; }
+    if(e.target.id === "rkCsv"){ rkCsv(); return; }
     const id = e.target.id;
     if(id === "tBack"){ T.company = ""; tRender(); }
     else if(id === "tPdfCompany") tPrint(false);
